@@ -5,9 +5,9 @@
 ## 含まれるもの
 
 - Elmer 26.2.1(ElmerSolver、ElmerGrid、ElmerGUI)。MPI、OpenMP、MUMPS、Hypre、CHOLMOD、Zoltan、Lua が有効
-- Gmsh(メッシュ作成)
+- Gmsh(メッシュ作成)と、その Python API
 - gfortran(`elmerf90` によるユーザー定義関数のコンパイル用)
-- noVNC(ElmerGUI をブラウザで操作するため)
+- noVNC(ElmerGUI と Gmsh の画面をブラウザで操作するため)
 
 ## 準備
 
@@ -50,6 +50,25 @@ ElmerGrid 2 2 plate -partdual -metiskway 2
 mpirun -np 2 ElmerSolver_mpi case.sif
 ```
 
+## Python で自動化する
+
+形状作成から結果の集計までを Python だけで行う例です。ヒートシンクのフィンの枚数を変えながら、定常熱伝導を続けて解きます。
+
+```bash
+docker compose build   # 以前にビルドした人は、Python を含めるために再ビルドが必要
+docker compose run --rm elmer python3 examples/heatsink_python/heatsink.py --fins 4 6 8 10
+```
+
+ケースごとのメッシュ、sif、ログと、一覧の `summary.csv` が `examples/heatsink_python/results/` に出力されます。温度分布の `.vtu` は、各ケースの `mesh/` の中です。
+
+境界は次の流れで自動的に定義します。
+
+1. `heatsink.py` の `make_mesh` が、外側の面を位置で分類し、`bottom` や `air` という名前を付けます。フィンの枚数が変わっても規則は同じです。
+2. `elmer.py` が、変換後のメッシュから名前と番号の対応を読みます。
+3. `make_sif` で `"air": {"Heat Transfer Coefficient": 50.0, ...}` のように、名前に対して条件を書きます。メッシュにない名前や、条件を書き忘れた境界があると、解析の前にエラーで止まります。キーワードの綴りの誤りも、エラーになります。
+
+別の問題に使うときは、`make_mesh`(形状と面の分類)と `make_sif`(物理と条件)を書き換えてください。`elmer.py` はそのまま使えます。
+
 ## GUI を使う
 
 ```bash
@@ -58,7 +77,15 @@ docker compose up gui
 
 ブラウザで <http://localhost:6080/vnc.html?autoconnect=1&resize=scale> を開くと、ElmerGUI が表示されます。終了は Ctrl+C です。パスワードはなく、自分の PC からのみ接続できます。
 
-画面サイズは `compose.yaml` の `gui` に環境変数 `GUI_SIZE`(既定値 `1440x900`)を足すと変わります。
+Gmsh の画面で形状やメッシュを作るときは、次を実行します。
+
+```bash
+docker compose up gmsh
+```
+
+ブラウザで <http://localhost:6081/vnc.html?autoconnect=1&resize=scale> を開き、File > Open で `.geo` や CAD(STEP など)を読み込みます。キーボードの `2` で 2 次元、`3` で 3 次元のメッシュを作り、File > Save Mesh で `.msh` に保存します。ElmerGUI と同時に使えます。
+
+画面サイズは `compose.yaml` の `gui` や `gmsh` に環境変数 `GUI_SIZE`(既定値 `1440x900`)を足すと変わります。
 
 ## 補足
 
