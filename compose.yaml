@@ -19,3 +19,13 @@ services:
     ports:
       - "127.0.0.1:6080:6080"
     profiles: [gui]
+
+  # Gmsh の画面用: docker compose up gmsh
+  gmsh:
+    extends: elmer
+    command: start-gui gmsh
+    environment:
+      GUI_PORT: 6081
+    ports:
+      - "127.0.0.1:6081:6080"
+    profiles: [gui]

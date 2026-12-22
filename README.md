@@ -7,7 +7,7 @@
 - Elmer 26.2.1(ElmerSolver、ElmerGrid、ElmerGUI)。MPI、OpenMP、MUMPS、Hypre、CHOLMOD、Zoltan、Lua が有効
 - Gmsh(メッシュ作成)と、その Python API
 - gfortran(`elmerf90` によるユーザー定義関数のコンパイル用)
-- noVNC(ElmerGUI をブラウザで操作するため)
+- noVNC(ElmerGUI と Gmsh の画面をブラウザで操作するため)
 
 ## 準備
 
@@ -77,7 +77,15 @@ docker compose up gui
 
 ブラウザで <http://localhost:6080/vnc.html?autoconnect=1&resize=scale> を開くと、ElmerGUI が表示されます。終了は Ctrl+C です。パスワードはなく、自分の PC からのみ接続できます。
 
-画面サイズは `compose.yaml` の `gui` に環境変数 `GUI_SIZE`(既定値 `1440x900`)を足すと変わります。
+Gmsh の画面で形状やメッシュを作るときは、次を実行します。
+
+```bash
+docker compose up gmsh
+```
+
+ブラウザで <http://localhost:6081/vnc.html?autoconnect=1&resize=scale> を開き、File > Open で `.geo` や CAD(STEP など)を読み込みます。キーボードの `2` で 2 次元、`3` で 3 次元のメッシュを作り、File > Save Mesh で `.msh` に保存します。ElmerGUI と同時に使えます。
+
+画面サイズは `compose.yaml` の `gui` や `gmsh` に環境変数 `GUI_SIZE`(既定値 `1440x900`)を足すと変わります。
 
 ## 補足
 
