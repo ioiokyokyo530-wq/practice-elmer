@@ -48,7 +48,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libqt5script5 libqt5svg5 libqt5printsupport5t64 libqt5opengl5t64 libqt5xml5t64 libqwt-qt5-6 \
         libvtk9.1t64-qt \
         libocct-data-exchange-7.6t64 libocct-visualization-7.6t64 \
-        gmsh \
+        gmsh python3 python3-gmsh python3-numpy \
         tigervnc-standalone-server novnc websockify openbox \
         libgl1-mesa-dri fonts-noto-cjk \
     && rm -rf /var/lib/apt/lists/*

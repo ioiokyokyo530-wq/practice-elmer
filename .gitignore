@@ -6,5 +6,7 @@
 *.so
 ELMERSOLVER_STARTINFO
 examples/heat_plate/plate/
+examples/heatsink_python/results/
+__pycache__/
 scalars.dat*
 .env
