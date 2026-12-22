@@ -1,0 +1,21 @@
+services:
+  # コマンドライン用: docker compose run --rm elmer
+  elmer:
+    build:
+      context: .
+      args:
+        UID: ${ELMER_UID:-1000}
+        GID: ${ELMER_GID:-1000}
+    image: practice-elmer
+    init: true
+    shm_size: 1gb
+    volumes:
+      - .:/work
+
+  # GUI 用: docker compose up gui
+  gui:
+    extends: elmer
+    command: start-gui
+    ports:
+      - "127.0.0.1:6080:6080"
+    profiles: [gui]
