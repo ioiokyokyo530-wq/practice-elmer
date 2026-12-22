@@ -1,0 +1,10 @@
+# 解析の生成物
+*.msh
+*.vtu
+*.pvtu
+*.result
+*.so
+ELMERSOLVER_STARTINFO
+examples/heat_plate/plate/
+scalars.dat*
+.env

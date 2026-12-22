@@ -1,0 +1,62 @@
+! 内部発熱する板の定常熱伝導
+! 左右端 20 ℃、上下は断熱。
+! 解析解の最高温度: 20 + Q L^2 / (8 k) = 20 + 40000 * 1^2 / (8 * 50) = 120 ℃
+
+Header
+  Mesh DB "." "plate"
+End
+
+Simulation
+  Coordinate System = Cartesian 2D
+  Simulation Type = Steady
+  Steady State Max Iterations = 1
+  Post File = "case.vtu"
+End
+
+Body 1
+  Equation = 1
+  Material = 1
+  Body Force = 1
+End
+
+Equation 1
+  Active Solvers(2) = 1 2
+End
+
+Solver 1
+  Equation = Heat Equation
+  Procedure = "HeatSolve" "HeatSolver"
+  Variable = Temperature
+  Linear System Solver = Iterative
+  Linear System Iterative Method = BiCGStab
+  Linear System Preconditioning = ILU0
+  Linear System Max Iterations = 1000
+  Linear System Convergence Tolerance = 1.0e-10
+  Nonlinear System Max Iterations = 1
+End
+
+Solver 2
+  Equation = Save Scalars
+  Exec Solver = After Simulation
+  Procedure = "SaveData" "SaveScalars"
+  Filename = "scalars.dat"
+  Variable 1 = Temperature
+  Operator 1 = max
+  Show Norm Index = 1
+End
+
+Material 1
+  Density = 7800.0
+  Heat Conductivity = 50.0
+  Heat Capacity = 460.0
+End
+
+Body Force 1
+  ! 単位質量あたりの発熱量 [W/kg]。密度を掛けて 40000 W/m^3 になる。
+  Heat Source = Real MATC "40000.0/7800.0"
+End
+
+Boundary Condition 1
+  Target Boundaries(2) = 2 4
+  Temperature = 20.0
+End
