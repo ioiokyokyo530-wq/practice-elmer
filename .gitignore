@@ -7,6 +7,8 @@
 ELMERSOLVER_STARTINFO
 examples/heat_plate/plate/
 examples/heatsink_python/results/
+examples/bunny_heat/results/
+examples/bunny_heat/stanford-bunny.obj
 __pycache__/
 scalars.dat*
 .env

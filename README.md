@@ -69,6 +69,26 @@ docker compose run --rm elmer python3 examples/heatsink_python/heatsink.py --fin
 
 別の問題に使うときは、`make_mesh`(形状と面の分類)と `make_sif`(物理と条件)を書き換えてください。`elmer.py` はそのまま使えます。
 
+## 実物の形状を解く(Stanford Bunny)
+
+3D スキャンで作られた Stanford Bunny の定常熱伝導を、耳が 80 ℃ の場合と、床が 80 ℃ の場合で解く例です。穴のあるスキャンデータから、解析できるメッシュを作るまでの流れも分かります。
+
+```bash
+docker compose run --rm elmer python3 examples/bunny_heat/bunny.py
+```
+
+形状(約 2.4 MB)は初回に自動でダウンロードします。結果は `examples/bunny_heat/results/size_3mm/mesh/` の `ears_t0001.vtu`(耳が高温)と `floor_t0001.vtu`(床が高温)です。ParaView で開き、`temperature` で色を付けてください。
+
+メッシュを細かくすると結果がどう変わるかは、辺の長さ [mm] を並べて指定すると比べられます。一覧は `results/summary.csv` に出力されます。
+
+```bash
+docker compose run --rm elmer python3 examples/bunny_heat/bunny.py --size 8 6 4 3 2
+```
+
+材料(素焼きの陶器、1.0 W/(m K))、温度、放熱の条件は仮定した値です。熱伝導率は `--conductivity` で、ほかは `bunny.py` の先頭で変えられます。
+
+形状の出典は [Stanford University Computer Graphics Laboratory](https://graphics.stanford.edu/data/3Dscanrep/) です。研究目的での利用と無償の再配布が認められていますが、商用利用には許可が必要です。
+
 ## GUI を使う
 
 ```bash
